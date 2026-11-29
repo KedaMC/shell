@@ -15,10 +15,12 @@ GridLayout {
     columnSpacing: Tokens.spacing.medium
 
     Rect {
-        Layout.column: 2
-        Layout.columnSpan: 3
+        Layout.row: 0
+        Layout.column: 0
+        Layout.columnSpan: 5
+        Layout.fillWidth: true
         Layout.preferredWidth: Tokens.sizes.dashboard.userWidth
-        Layout.fillHeight: true
+        Layout.preferredHeight: Tokens.sizes.dashboard.userHeight
 
         radius: Tokens.rounding.extraLarge
 
@@ -27,19 +29,6 @@ GridLayout {
 
             screenState: root.screenState
             facePicker: root.facePicker
-        }
-    }
-
-    Rect {
-        Layout.row: 0
-        Layout.columnSpan: 2
-        Layout.preferredWidth: Tokens.sizes.dashboard.weatherWidth
-        Layout.preferredHeight: weather.implicitHeight
-
-        radius: Tokens.rounding.extraLarge * 1.5
-
-        SmallWeather {
-            id: weather
         }
     }
 

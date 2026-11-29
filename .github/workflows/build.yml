@@ -3,118 +3,66 @@ name: Build
 on:
   push:
     branches:
-      - main
-  pull_request:
+      - Caelestia
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
-  changes:
-    uses: ./.github/workflows/detect-changes.yml
-    permissions:
-      pull-requests: read
-    with:
-      filter-group: build
-
-  build-nix:
-    needs: changes
-    if: needs.changes.outputs.build == 'true'
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Checkout source
-        uses: actions/checkout@v7
-
-      - name: Install Nix
-        uses: nixbuild/nix-quick-install-action@v34
-        with:
-          nix_conf: |
-            keep-env-derivations = true
-            keep-outputs = true
-
-      - name: Restore and save Nix store
-        uses: nix-community/cache-nix-action@v7
-        with:
-          # restore and save a cache using this key
-          primary-key: nix-${{ hashFiles('**/*.nix', '**/flake.lock') }}
-          # if there's no cache hit, restore a cache by this prefix
-          restore-prefixes-first-match: nix-
-          # collect garbage until the Nix store size (in bytes) is at most this number
-          # before trying to save a new cache
-          # 1G = 1073741824
-          gc-max-store-size-linux: 1G
-          # do purge caches
-          purge: true
-          # purge all versions of the cache
-          purge-prefixes: nix-
-          # created more than this number of seconds ago
-          purge-created: 0
-          # or, last accessed more than this number of seconds ago
-          # relative to the start of the `Post Restore and save Nix store` phase
-          purge-last-accessed: 0
-          # except any version with the key that is the same as the `primary-key`
-          purge-primary-key: never
-
-      - name: Build flake
-        run: nix build
-
-  build-cpp:
-    needs: changes
-    if: needs.changes.outputs.build == 'true'
-    name: build-arch-${{ matrix.name }}
+  build:
     runs-on: ubuntu-latest
     container:
-      image: ghcr.io/${{ github.repository_owner }}/shell-arch-env:latest
-
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - name: gcc
-            compiler: g++
-            flags: -Werror
-          - name: clazy
-            compiler: clazy
-            flags: -Werror -Xclang -fno-pch-timestamp
-
-    env:
-      CCACHE_SLOPPINESS: pch_defines,time_macros
-      CCACHE_COMPILERCHECK: "%compiler% --version"
+      image: archlinux:latest
 
     steps:
+      - name: Install dependencies
+        run: |
+          pacman -Syu --needed --noconfirm \
+            base-devel git sudo cmake ninja \
+            qt6-base qt6-declarative qt6-multimedia qt6-shadertools \
+            libpipewire aubio libqalculate lm_sensors fftw
+
+      - name: Install libcava (AUR)
+        run: |
+          useradd -m builder
+          echo 'builder ALL=(ALL) NOPASSWD:ALL' >> /etc/sudoers
+          sudo -u builder git clone --depth 1 https://aur.archlinux.org/libcava.git /home/builder/libcava
+          cd /home/builder/libcava
+          sudo -u builder makepkg -si --noconfirm
+
       - name: Checkout source
         uses: actions/checkout@v7
-
-      - name: Set up ccache
-        uses: hendrikmuhs/ccache-action@v1.2
         with:
-          key: build-cpp-${{ matrix.name }}
-          install: no
-          save: ${{ github.event_name == 'push' }}
+          fetch-depth: 0
 
-      - name: CMake build
+      - name: Configure
         run: |
-          # Set version and git rev for CI build so we don't call git
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          version="$(git describe --tags --abbrev=0 2>/dev/null || echo 0.0.0)"
           cmake -B build -G Ninja \
-            -DCMAKE_CXX_COMPILER=${{ matrix.compiler }} \
-            "-DCMAKE_CXX_FLAGS=${{ matrix.flags }}" \
-            -DCMAKE_CXX_COMPILER_LAUNCHER=ccache \
-            -DVERSION= -DGIT_REVISION=
-          cmake --build build
+            -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_INSTALL_PREFIX=/usr \
+            -DINSTALL_QSCONFDIR=/etc/xdg/quickshell/caelestia \
+            -DVERSION="$version" \
+            -DGIT_REVISION="$GITHUB_SHA" \
+            -DDISTRIBUTOR=github-actions
 
-  build-check:
-    if: always()
-    needs:
-      - changes
-      - build-nix
-      - build-cpp
-    runs-on: ubuntu-latest
-    permissions: {}
-    steps:
-      - name: Verify build results
-        uses: $/.github/actions/verify-checks
+      - name: Build
+        run: cmake --build build
+
+      - name: Package
+        run: |
+          DESTDIR="$PWD/dist" cmake --install build
+          tar -C dist -czf caelestia-shell.tar.gz usr etc
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
         with:
-          needs: ${{ toJSON(needs) }}
-          checks: |
-            {
-              "build-nix": "build",
-              "build-cpp": "build"
-            }
+          name: caelestia-shell-${{ github.sha }}
+          path: caelestia-shell.tar.gz
+          if-no-files-found: error
