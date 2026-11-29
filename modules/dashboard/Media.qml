@@ -11,6 +11,7 @@ Item {
     id: root
 
     required property ScreenState screenState
+    required property bool current
 
     implicitWidth: Tokens.sizes.dashboard.mediaTabWidth
     implicitHeight: Tokens.sizes.dashboard.mediaTabHeight
@@ -25,6 +26,7 @@ Item {
         spacing: Tokens.spacing.extraLarge
 
         CoverVisualiser {
+            active: root.current
             Layout.fillHeight: true
             implicitWidth: Tokens.sizes.dashboard.mediaSectionWidth
         }

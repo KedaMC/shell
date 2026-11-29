@@ -30,6 +30,11 @@ Item {
         timer.restart();
     }
 
+    // Ignore sub-percent jitter, e.g. when the device wakes up for a new stream
+    function percentChanged(previous: real, next: real): bool {
+        return Math.round(previous * 100) !== Math.round(next * 100);
+    }
+
     Component.onCompleted: {
         volume = Audio.volume;
         muted = Audio.muted;
@@ -55,7 +60,8 @@ Item {
         }
 
         function onVolumeChanged(): void {
-            root.show();
+            if (root.percentChanged(root.volume, Audio.volume))
+                root.show();
             root.volume = Audio.volume;
         }
 
@@ -65,7 +71,8 @@ Item {
         }
 
         function onSourceVolumeChanged(): void {
-            root.show();
+            if (root.percentChanged(root.sourceVolume, Audio.sourceVolume))
+                root.show();
             root.sourceVolume = Audio.sourceVolume;
         }
 

@@ -14,13 +14,14 @@ import qs.services
 Item {
     id: root
 
+    required property bool active
     readonly property real centerX: width / 2
     readonly property real centerY: height / 2
     readonly property real spacing: Tokens.spacing.medium
     readonly property real maxMagnitude: (implicitWidth - cover.implicitWidth) / 2 - spacing
 
     ServiceRef {
-        service: Audio.cava
+        service: root.active ? Audio.cava : null
     }
 
     Shape {

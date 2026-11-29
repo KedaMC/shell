@@ -165,6 +165,7 @@ Item {
 
                 Media {
                     screenState: root.screenState
+                    current: root.dashboardTabs[view.currentIndex]?.component === mediaComponent
                 }
             }
 

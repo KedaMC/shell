@@ -33,14 +33,6 @@ Item {
 
         anchors.fill: parent
 
-        layer.enabled: Config.background.desktopClock.shadow.enabled
-        layer.effect: MultiEffect {
-            shadowEnabled: true
-            shadowColor: Colours.palette.m3shadow
-            shadowOpacity: Config.background.desktopClock.shadow.opacity
-            shadowBlur: Config.background.desktopClock.shadow.blur
-        }
-
         Loader {
             asynchronous: true
             anchors.fill: parent

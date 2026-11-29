@@ -485,11 +485,6 @@ For example, to automatically hide the bar on the monitor named `DP-1`:
                 "enabled": false,
                 "opacity": 0.7,
                 "blur": true
-            },
-            "shadow": {
-                "enabled": true,
-                "opacity": 0.7,
-                "blur": 0.4
             }
         },
         "visualiser": {

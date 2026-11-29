@@ -18,14 +18,6 @@ class DesktopClockBackground : public settings::ObjectNode {
     CONFIG_PROPERTY(bool, blur, true)
 };
 
-class DesktopClockShadow : public settings::ObjectNode {
-    CONFIG_NODE(DesktopClockShadow, settings::ObjectNode)
-
-    CONFIG_PROPERTY(bool, enabled, true)
-    CONFIG_PROPERTY(qreal, opacity, 0.7)
-    CONFIG_PROPERTY(qreal, blur, 0.4)
-};
-
 class DesktopClock : public settings::ObjectNode {
     CONFIG_NODE(DesktopClock, settings::ObjectNode)
 
@@ -34,7 +26,6 @@ class DesktopClock : public settings::ObjectNode {
     CONFIG_PROPERTY(QString, position, u"bottom-right"_s)
     CONFIG_PROPERTY(bool, invertColors, false)
     CONFIG_SUBOBJECT(DesktopClockBackground, background)
-    CONFIG_SUBOBJECT(DesktopClockShadow, shadow)
 };
 
 class BackgroundVisualiser : public settings::ObjectNode {
