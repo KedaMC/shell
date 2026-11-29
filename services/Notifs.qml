@@ -21,6 +21,7 @@ Singleton {
     readonly property list<NotifData> popups: list.filter(n => n.popup)
 
     property bool loaded
+    readonly property int maxHistory: 20
 
     function hasFullscreen(): bool {
         for (const monitor of Hypr.monitors.values) {
@@ -28,6 +29,12 @@ Singleton {
                 return true;
         }
         return false;
+    }
+
+    // The list is newest first, so everything past the limit is the oldest
+    function trimHistory(): void {
+        for (const notif of notClosed.slice(maxHistory))
+            notif.close();
     }
 
     function shouldShowPopup(): bool {
@@ -96,6 +103,7 @@ Singleton {
                 notification: notif
             });
             root.list = [comp, ...root.list];
+            root.trimHistory();
         }
     }
 
@@ -118,6 +126,7 @@ Singleton {
             }
             root.list.sort((a, b) => b.time - a.time);
             root.loaded = true;
+            root.trimHistory();
         }
         onLoadFailed: err => {
             if (err === FileViewError.FileNotFound) {
