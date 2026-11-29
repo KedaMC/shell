@@ -5,78 +5,57 @@ import qs.components.filedialog
 import qs.services
 import qs.modules.dashboard.dash
 
-GridLayout {
+RowLayout {
     id: root
 
     required property ScreenState screenState
     required property FileDialog facePicker
 
-    rowSpacing: Tokens.spacing.medium
-    columnSpacing: Tokens.spacing.medium
+    spacing: Tokens.spacing.medium
 
-    Rect {
-        Layout.row: 0
-        Layout.column: 0
-        Layout.columnSpan: 5
-        Layout.fillWidth: true
-        Layout.preferredWidth: Tokens.sizes.dashboard.userWidth
-        Layout.preferredHeight: Tokens.sizes.dashboard.userHeight
+    ColumnLayout {
+        spacing: Tokens.spacing.medium
 
-        radius: Tokens.rounding.extraLarge
+        Rect {
+            Layout.fillWidth: true
+            Layout.preferredWidth: Tokens.sizes.dashboard.userWidth
+            Layout.preferredHeight: Tokens.sizes.dashboard.userHeight
 
-        User {
-            id: user
+            radius: Tokens.rounding.extraLarge
 
-            screenState: root.screenState
-            facePicker: root.facePicker
+            User {
+                id: user
+
+                screenState: root.screenState
+                facePicker: root.facePicker
+            }
+        }
+
+        Rect {
+            Layout.fillWidth: true
+            Layout.preferredHeight: resources.implicitHeight
+
+            radius: Tokens.rounding.large
+
+            Resources {
+                id: resources
+            }
+        }
+
+        Rect {
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            Layout.preferredHeight: dateTime.implicitHeight
+
+            radius: Tokens.rounding.large
+
+            DateTime {
+                id: dateTime
+            }
         }
     }
 
     Rect {
-        Layout.row: 1
-        Layout.preferredWidth: dateTime.implicitWidth
-        Layout.fillHeight: true
-
-        radius: Tokens.rounding.large
-
-        DateTime {
-            id: dateTime
-        }
-    }
-
-    Rect {
-        Layout.row: 1
-        Layout.column: 1
-        Layout.columnSpan: 3
-        Layout.fillWidth: true
-        Layout.preferredHeight: calendar.implicitHeight
-
-        radius: Tokens.rounding.extraLarge
-
-        Calendar {
-            id: calendar
-
-            screenState: root.screenState
-        }
-    }
-
-    Rect {
-        Layout.row: 1
-        Layout.column: 4
-        Layout.preferredWidth: resources.implicitWidth
-        Layout.fillHeight: true
-
-        radius: Tokens.rounding.large
-
-        Resources {
-            id: resources
-        }
-    }
-
-    Rect {
-        Layout.row: 0
-        Layout.column: 5
-        Layout.rowSpan: 2
         Layout.preferredWidth: media.implicitWidth
         Layout.fillHeight: true
 

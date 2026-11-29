@@ -10,78 +10,76 @@ import qs.services
 Item {
     id: root
 
-    anchors.top: parent.top
-    anchors.bottom: parent.bottom
-    implicitWidth: Tokens.sizes.dashboard.dateTimeWidth
+    anchors.fill: parent
+    implicitHeight: layout.implicitHeight + Tokens.padding.large * 2
 
     ColumnLayout {
-        anchors.left: parent.left
-        anchors.right: parent.right
-        anchors.verticalCenter: parent.verticalCenter
-        spacing: 0
+        id: layout
 
-        StyledText {
-            Layout.bottomMargin: -(font.pointSize * 0.4)
+        anchors.centerIn: parent
+        spacing: Tokens.spacing.extraSmall
+
+        RowLayout {
             Layout.alignment: Qt.AlignHCenter
-            text: Time.hourStr
-            color: Colours.palette.m3secondary
-            font: Tokens.font.clock.size(28).weight(Font.DemiBold).build()
+            spacing: Tokens.spacing.small
+
+            ClockText {
+                text: Time.hourStr
+            }
+
+            ClockText {
+                text: ":"
+                color: Colours.palette.m3primary
+            }
+
+            ClockText {
+                text: Time.minuteStr
+            }
+
+            Loader {
+                asynchronous: true
+                active: Config.dashboard.showClockSeconds
+                visible: active
+
+                sourceComponent: ClockText {
+                    text: ":"
+                    color: Colours.palette.m3primary
+                }
+            }
+
+            Loader {
+                asynchronous: true
+                active: Config.dashboard.showClockSeconds
+                visible: active
+
+                sourceComponent: ClockText {
+                    text: Time.format("ss")
+                }
+            }
+
+            Loader {
+                asynchronous: true
+                active: Units.twelveHourClock
+                visible: active
+
+                sourceComponent: StyledText {
+                    text: Time.amPmStr
+                    color: Colours.palette.m3primary
+                    font: Tokens.font.clock.size(18).weight(Font.DemiBold).build()
+                }
+            }
         }
 
         StyledText {
             Layout.alignment: Qt.AlignHCenter
-            text: "•••"
+            text: Time.format("d MMMM yyyy")
             color: Colours.palette.m3primary
-            font: Tokens.font.clock.size(28 * 0.9).build()
+            font: Tokens.font.title.small
         }
+    }
 
-        StyledText {
-            Layout.topMargin: -(font.pointSize * 0.4)
-            Layout.alignment: Qt.AlignHCenter
-            text: Time.minuteStr
-            color: Colours.palette.m3secondary
-            font: Tokens.font.clock.size(28).weight(Font.DemiBold).build()
-        }
-
-        Loader {
-            Layout.topMargin: -(((item as StyledText)?.font.pointSize ?? 0) * 0.4)
-            Layout.alignment: Qt.AlignHCenter
-            asynchronous: true
-            active: Config.dashboard.showClockSeconds
-            visible: active
-
-            sourceComponent: StyledText {
-                text: "•••"
-                color: Colours.palette.m3primary
-                font: Tokens.font.clock.size(28 * 0.9).build()
-            }
-        }
-        Loader {
-            Layout.topMargin: -(((item as StyledText)?.font.pointSize ?? 0) * 0.4)
-            Layout.alignment: Qt.AlignHCenter
-            asynchronous: true
-            active: Config.dashboard.showClockSeconds
-            visible: active
-
-            sourceComponent: StyledText {
-                text: Time.format("ss")
-                color: Colours.palette.m3secondary
-                font: Tokens.font.clock.size(28).weight(Font.DemiBold).build()
-            }
-        }
-
-        Loader {
-            asynchronous: true
-            Layout.alignment: Qt.AlignHCenter
-
-            active: Units.twelveHourClock
-            visible: active
-
-            sourceComponent: StyledText {
-                text: Time.amPmStr
-                color: Colours.palette.m3primary
-                font: Tokens.font.clock.size(18).weight(Font.DemiBold).build()
-            }
-        }
+    component ClockText: StyledText {
+        color: Colours.palette.m3secondary
+        font: Tokens.font.clock.size(28).weight(Font.DemiBold).build()
     }
 }

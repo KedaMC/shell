@@ -9,10 +9,10 @@ import qs.services
 Item {
     id: root
 
-    anchors.top: parent.top
-    anchors.bottom: parent.bottom
+    anchors.fill: parent
 
-    implicitWidth: layout.implicitWidth + layout.anchors.margins * 2
+    implicitWidth: layout.implicitWidth + Tokens.padding.large * 2
+    implicitHeight: layout.implicitHeight + Tokens.padding.large * 2
 
     ServiceRef {
         service: Cpu
@@ -26,14 +26,11 @@ Item {
         service: Storage
     }
 
-    ColumnLayout {
+    RowLayout {
         id: layout
 
-        anchors.horizontalCenter: parent.horizontalCenter
-        anchors.top: parent.top
-        anchors.bottom: parent.bottom
-        anchors.margins: Tokens.padding.large
-        spacing: Tokens.spacing.medium
+        anchors.centerIn: parent
+        spacing: Tokens.spacing.largeIncreased * 2
 
         Resource {
             icon: "memory"
@@ -57,8 +54,7 @@ Item {
 
         required property string icon
 
-        Layout.fillHeight: true
-        implicitSize: height
+        implicitSize: Tokens.sizes.dashboard.resourceSize
         strokeWidth: Tokens.sizes.dashboard.resourceProgressThickness
 
         Behavior on clampedVal {
