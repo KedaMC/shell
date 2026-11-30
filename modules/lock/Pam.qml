@@ -46,6 +46,10 @@ Scope {
         if (passwd.active)
             return;
 
+        // Held or stuck keys (e.g. a release lost while the screen turns off) must not type into the password
+        if (event.isAutoRepeat && event.key !== Qt.Key_Backspace)
+            return;
+
         // Trigger face auth on enter while empty buffer
         if (face.canAttempt && !face.active && (event.key === Qt.Key_Enter || event.key === Qt.Key_Return) && buffer.length === 0)
             return face.start(); // Gate on active so double enter still allows empty password
@@ -64,10 +68,12 @@ Scope {
             buffer = "";
         } else if (event.key === Qt.Key_Backspace) {
             buffer = buffer.slice(0, -1);
-        } else if (/^[^\x00-\x1F\x7F-\x9F]+$/.test(event.text)) {
+        } else if (!(event.modifiers & Qt.MetaModifier) && /^[^\x00-\x1F\x7F-\x9F]+$/.test(event.text)) {
             // Allow anything except control characters
             buffer += event.text;
         }
+
+        bufferTimeout.restart();
     }
 
     function restartFprint(): void {
@@ -82,6 +88,14 @@ Scope {
         for (const obj of [root, fprint, face])
             if (obj.state !== Pam.MaxTries)
                 obj.state = Pam.None;
+    }
+
+    // Drop abandoned input, so stray key presses don't stay in the field
+    Timer {
+        id: bufferTimeout
+
+        interval: 30000
+        onTriggered: root.buffer = ""
     }
 
     PamContext {
@@ -163,6 +177,8 @@ Scope {
 
     Connections {
         function onResumed(): void {
+            root.buffer = "";
+
             if (face.canAttempt && !face.active && GlobalConfig.lock.triggerFaceAuthOnWake)
                 face.start();
         }
