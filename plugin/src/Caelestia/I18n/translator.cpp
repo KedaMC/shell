@@ -88,8 +88,12 @@ QString Translator::language() const {
 }
 
 QLocale Translator::locale() const {
+    // Without a translation catalog the UI is English, so dates and numbers must match
+    if (m_language.isEmpty())
+        return QLocale(QLocale::English, QLocale::UnitedStates);
+
     const auto system = QLocale::system();
-    if (m_language.isEmpty() || system.name() == m_language || system.bcp47Name() == m_language)
+    if (system.name() == m_language || system.bcp47Name() == m_language)
         return system;
     return QLocale(m_language);
 }

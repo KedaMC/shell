@@ -76,12 +76,6 @@ QtObject {
             description: Tr.tr("Poll intervals, lyrics backend"),
             category: "shell"
         },
-        {
-            label: Tr.tr("Language & region"),
-            icon: "globe",
-            description: Tr.tr("UI language, display units"),
-            category: "shell"
-        },
 
         // About
         {

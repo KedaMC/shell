@@ -830,7 +830,7 @@ For example, to automatically hide the bar on the monitor named `DP-1`:
     "services": {
         "sensorUnits": "Celsius",
         "dataUnits": "Binary",
-        "clockFormat": "Auto",
+        "clockFormat": "TwentyFourHour",
         "gpuType": "Auto",
         "visualiserBars": 60,
         "audioIncrement": 0.1,

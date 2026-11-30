@@ -167,14 +167,6 @@ QtObject {
                 }
             }
         },
-        Component {
-            // Language & region
-            StackPage {
-                Component {
-                    LanguageAndRegion {}
-                }
-            }
-        },
 
         // About
         Component {
