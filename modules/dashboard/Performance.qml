@@ -107,13 +107,13 @@ Item {
 
             RowLayout {
                 spacing: Tokens.spacing.medium
-                visible: storageCard.active || networkCard.active || memoryCard.active
+                visible: memoryStorageCard.active || networkCard.active || batteryCard.active
 
                 WrappedLoader {
-                    id: storageCard
+                    id: memoryStorageCard
 
-                    active: Config.dashboard.performance.showStorage
-                    sourceComponent: StorageCard {}
+                    active: Config.dashboard.performance.showStorage || Config.dashboard.performance.showMemory
+                    sourceComponent: MemoryStorageCard {}
                 }
 
                 WrappedLoader {
@@ -124,18 +124,13 @@ Item {
                 }
 
                 WrappedLoader {
-                    id: memoryCard
+                    id: batteryCard
 
-                    active: Config.dashboard.performance.showMemory
-                    sourceComponent: MemoryCard {}
+                    Layout.fillWidth: false
+                    active: UPower.displayDevice.isLaptopBattery && Config.dashboard.performance.showBattery
+                    sourceComponent: BatteryTank {}
                 }
             }
-        }
-
-        WrappedLoader {
-            Layout.fillWidth: false
-            active: UPower.displayDevice.isLaptopBattery && Config.dashboard.performance.showBattery
-            sourceComponent: BatteryTank {}
         }
     }
 
